@@ -64,6 +64,21 @@
     },
     "charged_for_this_read": {
       "type": "boolean"
+    },
+    "charge": {
+      "type": "object",
+      "description": "Present on a newly completed billable action after commercial activation; absent on a free retry or read.",
+      "properties": {
+        "unit": { "const": "ACCOUNTABILITY_ACTION" },
+        "quantity": { "const": 1 },
+        "unit_amount_minor": { "type": "integer" },
+        "amount_minor": { "type": "integer" },
+        "currency": { "type": "string" },
+        "pricing_version": { "type": "string" },
+        "provider_state": { "type": "string" },
+        "funded_available_before_minor": { "type": "integer" },
+        "funded_available_after_minor": { "type": "integer" }
+      }
     }
   }
 }

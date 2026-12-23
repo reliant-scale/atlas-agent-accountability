@@ -25,3 +25,7 @@ someone not entitled to know that.
 
 Credentials are opened by Reliant Scale with the customer. There is no public signup, no self-service issuance,
 and none is created by reading this repository.
+
+Approved customers use prepaid, pay-as-you-go access. Before an API key can create a funding Checkout, an active
+API administrator who has completed the required identity checks must accept the current funded-access terms on
+Billing. Credential possession alone does not grant funding authority or establish commercial standing.

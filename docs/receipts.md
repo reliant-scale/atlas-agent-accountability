@@ -33,14 +33,21 @@ prevented is exactly the thing you will want evidence of later.
 `Idempotency-Key` is **required**. Without it, a retry after a network failure could be billed twice — so the
 service refuses the request rather than guessing your intent.
 
-A repeated key returns the existing receipt with `billed: false`. A key already used by another organisation
-returns `409`: keys are global across all organisations today, so generate keys that are unique across everyone
-(for example a random UUID) rather than sequential business identifiers.
+A repeated key for the same logical action returns the existing receipt with `billed: false`. A key reused for a
+different request in the same organisation, or otherwise unavailable, returns `409`. Generate a random UUID per
+logical action and reuse that exact key only for retrying the same action.
 
 ## Reads are free
 
-`GET` on a receipt or a replay is never charged. Inspecting your own accountability record should not create a
-financial reason to inspect less of it.
+`GET` on a receipt or stored-record replay has no separate Atlas usage charge. Inspecting your own accountability
+record should not create a financial reason to inspect less of it.
+
+## Current charge boundary
+
+A terminal `ALLOW` or `DENY` is one completed billable Accountability Check. Under the current public terms, that
+Check costs $0.10 USD from prepaid funding. Authentication, entitlement, malformed-request, insufficient-funding,
+and quota refusals before accountability processing are not completed Checks. A retry returning the existing
+receipt is not billed again.
 
 ## The record outlives the credential
 

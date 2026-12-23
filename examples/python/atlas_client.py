@@ -44,16 +44,30 @@ class Atlas:
         return self._call("POST", "/v1/atlas/actions", body, idempotency_key)
 
     def receipt(self, key: str) -> tuple[int, dict]:
-        """Read the receipt. Never charged. 404 across a tenant boundary, so existence is not confirmed."""
+        """Read the receipt. No separate Atlas usage charge. A cross-tenant read does not confirm existence."""
         return self._call("GET", f"/v1/atlas/actions/{key}")
 
     def replay(self, key: str) -> tuple[int, dict]:
-        """Forensic reconstruction of the decision-time envelope. Not model re-execution."""
+        """Read the stored decision-time record and later admitted changes. Not model re-execution."""
         return self._call("GET", f"/v1/atlas/actions/{key}/replay")
 
     def whoami(self) -> tuple[int, dict]:
         """Scopes are an upper bound on what may be attempted, never a grant."""
         return self._call("GET", "/v1/atlas/whoami")
+
+    def billing(self) -> tuple[int, dict]:
+        """Read balance, usage, funded terms and provider standing. No separate Atlas usage charge."""
+        return self._call("GET", "/v1/atlas/billing")
+
+    def funding_checkout(self, amount_minor: int, idempotency_key: str) -> tuple[int, dict]:
+        """Create or reuse an approved funding Checkout after current terms acceptance.
+
+        A returned Checkout URL is not spendable value. Funding becomes available only after RST reconciles the
+        applicable signed provider event.
+        """
+        return self._call(
+            "POST", "/v1/atlas/funding/checkout", {"amount_minor": amount_minor}, idempotency_key
+        )
 
 
 if __name__ == "__main__":
@@ -63,13 +77,15 @@ if __name__ == "__main__":
         raise SystemExit("set ATLAS_TOKEN and ATLAS_WORKSPACE")
 
     atlas = Atlas(token, workspace)
-    key = "act-" + uuid.uuid4().hex   # idempotency keys are global across organisations: make them unique
+    key = "act-" + uuid.uuid4().hex   # fresh per logical action; reuse only to retry that action
 
     status, receipt = atlas.submit("action.propose", key,
                                    evidence_ref="doc:example#p1", observed_outcome="quote issued")
     print(f"submit   {status}  decision={receipt.get('decision')}  billed={receipt.get('billed')}")
 
-    status, again = atlas.submit("action.propose", key)
+    # A retry must resend the identical request; the same key with different fields returns 409.
+    status, again = atlas.submit("action.propose", key,
+                                 evidence_ref="doc:example#p1", observed_outcome="quote issued")
     print(f"retry    {status}  billed={again.get('billed')}  <- same receipt, not charged twice")
 
     status, r = atlas.replay(key)
@@ -77,3 +93,6 @@ if __name__ == "__main__":
 
     status, who = atlas.whoami()
     print(f"whoami   {status}  scopes={who.get('scopes')}")
+
+    status, billing = atlas.billing()
+    print(f"billing  {status}  account_state={billing.get('account_state')}  funding={billing.get('funding')}")

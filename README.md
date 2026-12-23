@@ -1,9 +1,12 @@
 # Reliant Scale Atlas — Agent Accountability
 
+Atlas is the flagship platform of Reliant Scale Technologies, a boutique technology company.
+
 **Know what your agents did, what they relied on, what they were allowed to do, and what happened afterward.**
 
-Atlas records consequential agent activity and makes it accountable after the fact. Four operations, a scoped
-bearer credential, durable receipts, and forensic reconstruction of the decision-time envelope.
+Atlas evaluates consequential agent activity and preserves an inspectable accountability record. Six customer
+operations, a scoped bearer credential, durable receipts, stored-record inspection, and prepaid funding for
+approved customers.
 
 The machine-readable contract is [`openapi.yaml`](./openapi.yaml), also served live at
 [reliantscale.com/atlas-openapi.yaml](https://reliantscale.com/atlas-openapi.yaml).
@@ -12,8 +15,8 @@ The machine-readable contract is [`openapi.yaml`](./openapi.yaml), also served l
 
 ## Bring your agent
 
-Atlas gives an application or an AI agent a governed place to record consequential work — and gives you a
-reconstructable account of it afterwards. Your agent stays the actor; it never becomes the authority over your
+Atlas gives an application or an AI agent a governed place to record consequential work — and gives you an
+inspectable account of it afterwards. Your agent stays the actor; it never becomes the authority over your
 business state.
 
 ```
@@ -24,14 +27,17 @@ your agent ──► POST /v1/atlas/actions ──► receipt (who · on what ev
 
 | Step | What happens |
 |---|---|
-| 1. Read the contract | [`openapi.yaml`](./openapi.yaml), [`docs/`](./docs), and the [curl](./examples/curl/four-operations.sh) and [Python](./examples/python/atlas_client.py) examples. No credential needed to evaluate. |
-| 2. Get a credential | Today, credentials are opened with Reliant Scale — see [Getting access](#getting-access). Self-serve developer access is being built and is **not available yet**. |
+| 1. Read the contract | [`openapi.yaml`](./openapi.yaml), [`docs/`](./docs), and the [curl](./examples/curl/six-operations.sh) and [Python](./examples/python/atlas_client.py) examples. No credential needed to evaluate. |
+| 2. Get approved | Credentials are opened with Reliant Scale after qualification — see [Getting access](#getting-access). There is no public self-service signup. |
 | 3. Send one action | One `POST` with an `Idempotency-Key`. You get a receipt, even when the action is refused. |
-| 4. Read it back | `GET` the receipt and its replay. Reads are never charged. |
+| 4. Inspect before paid work | Read the credential and billing standing. Reads have no separate Atlas usage charge. |
+| 5. Fund approved use | An active API administrator who has completed the required identity checks accepts current funded-access terms before creating a funding Checkout. A Checkout URL is not spendable value. |
+| 6. Read it back | `GET` the receipt and stored decision-time record. Reads have no separate Atlas usage charge. |
 
-**Status, plainly:** the four REST operations below are live in production as a **qualified controlled-pilot
-API**. Thin MCP and A2A adapters over the same four operations are in qualification; neither is available yet,
-and this README will link them when they are.
+**Status, plainly:** the six REST customer operations below are live in production for approved customers on
+prepaid, pay-as-you-go terms. A completed billable Accountability Check costs **$0.10 USD**. The first funding is
+exactly **$2.00** and later funding is at least **$2.00**. There is no subscription or automatic recharge. This
+repository and its contract do not issue credentials or approve customers.
 
 ---
 
@@ -66,13 +72,15 @@ Most organisations can answer the first and the last.
 
 ---
 
-## The four operations
+## The six customer operations
 
 ```
 POST /v1/atlas/actions              submit an accountable action
 GET  /v1/atlas/actions/{key}        read the receipt
 GET  /v1/atlas/actions/{key}/replay replay the decision-time envelope
 GET  /v1/atlas/whoami               ask what a credential may do
+GET  /v1/atlas/billing              inspect balance, usage and provider standing
+POST /v1/atlas/funding/checkout     create or safely reuse an approved funding Checkout
 ```
 
 That is the whole contract. The surface is small deliberately: a service holding other organisations'
@@ -97,27 +105,30 @@ the account of what was done.
 **Retrying is safe and is not billed twice.** `Idempotency-Key` is required, not optional — without it a retry
 could be billed twice, so the service refuses rather than guessing. The same key returns the same receipt.
 
-**Reads are never charged.** Inspecting your own record must not create a reason to inspect less of it.
+**Reads have no separate Atlas usage charge.** Inspecting your own record must not create a reason to inspect less
+of it.
 
 **Reads do not confirm existence across a tenant boundary.** Reading a receipt or replay that belongs to another
 organisation returns `404`, not `403`. An unknown credential and a revoked credential are refused identically, so
 neither teaches an attacker which keys once existed.
 
-**Idempotency keys are global today — use a UUID.** An `Idempotency-Key` already used by another organisation is
-refused with `409`. Generate keys that are unique across everyone (for example a random UUID), not sequential
-business identifiers such as `order-1001`. Per-organisation key scoping is being worked on.
+**Use a UUID for idempotency.** A key reused for a different request in the same organisation, or otherwise
+unavailable, is refused with `409`. Generate a fresh random key for each logical operation and reuse that exact key
+only when retrying the same operation.
+
+**Funding is reconciled, not inferred.** A returned Checkout URL remains `AWAITING_SIGNED_PAYMENT_EVENT`. Funding
+becomes available only after RST receives and reconciles the applicable signed provider event.
 
 ---
 
-## Replay is forensic reconstruction, not re-execution
+## Replay is stored-record inspection, not re-execution
 
-Replay reconstructs the stored envelope around a decision: the evidence reference, the authority evaluation, the
-outcome, the principal that acted, and what has changed since.
+The legacy `/replay` operation returns the stored decision-time record and later admitted changes.
 
 It does **not** re-execute a model, and it cannot tell you what a model would output today.
 
-The response carries `replay_class: FORENSIC_RECONSTRUCTION`. The classification is in the payload rather than in
-the documentation, so an integrator cannot mistake what is being offered — and neither can we.
+The response retains `replay_class: FORENSIC_RECONSTRUCTION` as a compatibility enum. That value is not a current
+qualification claim. Atlas does not reconstruct a decision, reproduce model reasoning, or explain causality.
 
 Where nothing has changed, replay says so. "No later change has been admitted" is a finding, not an absence of
 one.
@@ -128,9 +139,8 @@ one.
 
 Honest boundaries, because a technical reviewer rewards what you can show rather than what you can describe:
 
-- **One contract.** The native Atlas contract is the four REST operations above. Adapters in qualification
-  (MCP, A2A) are thin projections onto those same operations: they will not mint credentials, create customer
-  state, alter receipts, or widen authority beyond the presented Atlas credential. Neither is served today.
+- **One public REST contract.** The native Atlas contract is the six customer operations above. This repository
+  does not claim an A2A endpoint or publish an Agent Card.
 - **Not gRPC, not GraphQL, not OAuth2, not JWT.** REST over HTTPS with a scoped revocable bearer credential,
   stored as a hash and re-read on every request.
 - **The receipt contract is exactly what is documented here.** It carries the fields in
@@ -154,6 +164,9 @@ the interface **before** anyone talks to sales.
 - Integration surface: <https://reliantscale.com/atlas/integrate>
 - Agent accountability: <https://reliantscale.com/atlas/agent-accountability>
 - Replay: <https://reliantscale.com/atlas/replay>
+- Working demonstration: <https://reliantscale.com/atlas/demo>
+- Request controlled access: <https://reliantscale.com/qualification>
+- Funded-access terms: <https://reliantscale.com/atlas/funded-access-terms>
 - Self-guided Agent Accountability Quickstart ($36): <https://reliantscale.com/products/agent-accountability-quickstart?utm_source=github&utm_medium=repository&utm_campaign=quickstart_canary&utm_content=QUICKSTART_MC_GITHUB_001>
 - partnerships@reliantscale.com
 
@@ -171,8 +184,8 @@ not licensed — see [TRADEMARKS.md](./TRADEMARKS.md).
 
 ```
 openapi.yaml          the contract, written from the deployed service
-docs/                 receipts, replay, credentials, errors
-examples/curl/        the four operations as shell
+docs/                 receipts, stored-record inspection, credentials, billing and funding
+examples/curl/        the six customer operations as shell
 examples/python/      a minimal client
 schemas/              receipt and replay JSON Schema
 proofs/               bounded demonstrations and their public evidence

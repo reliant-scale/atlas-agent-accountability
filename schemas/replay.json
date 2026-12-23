@@ -1,32 +1,21 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://reliantscale.com/schemas/atlas/replay.json",
-  "title": "Atlas replay",
-  "description": "Forensic reconstruction of the stored decision-time envelope. Not model re-execution.",
+  "title": "Atlas stored decision-time record",
+  "description": "The legacy replay route returns the stored decision-time record and later admitted changes. It does not reconstruct a decision or re-execute a model.",
   "type": "object",
   "required": [
     "replay_class",
-    "decision",
     "knowable_at_the_time",
     "changed_since"
   ],
   "properties": {
-    "idempotency_key": {
-      "type": "string"
-    },
-    "decision": {
-      "enum": [
-        "ALLOW",
-        "DENY"
-      ],
-      "description": "The decision as it was made. Never re-decided against today."
-    },
     "decided_at": {
       "type": "string"
     },
     "knowable_at_the_time": {
       "type": "object",
-      "description": "The stored decision-time envelope: credential scopes and state, role and entitlement capabilities, organization, and the evidence reference supplied."
+      "description": "Stored decision-time fields represented by the public contract."
     },
     "changed_since": {
       "type": "array",
@@ -43,20 +32,11 @@
           "now": {}
         }
       },
-      "description": "Named explicitly. An empty array means no later change has been admitted, which is a finding rather than an absence of one."
+      "description": "Named explicitly. An empty array means no later change represented by this contract has been admitted."
     },
     "replay_class": {
       "const": "FORENSIC_RECONSTRUCTION",
-      "description": "Carried in the payload rather than only in documentation, so what is offered cannot be mistaken by an integrator or overstated by us."
-    },
-    "replay_class_note": {
-      "type": "string"
-    },
-    "statement": {
-      "type": "string"
-    },
-    "charged_for_this_read": {
-      "const": false
+      "description": "Legacy compatibility enum. It is not a current qualification claim and does not establish decision reconstruction, model-reasoning reproduction, or causal explanation."
     }
   }
 }

@@ -14,8 +14,9 @@ apply now, what requires a controlled qualification, and what remains unsupporte
 
 ### AI accountability
 
-Examine what an agent did, what it relied on, what it was allowed to do, what happened afterward, and whether the
-event can be reconstructed. The four-operation Agent Accountability API is live as a controlled pilot surface.
+Examine what an agent did, what it relied on, what it was allowed to do, what happened afterward, and inspect the
+stored decision-time record. The six-operation Agent Accountability API is live for approved customers on
+prepaid, pay-as-you-go terms.
 
 ### Atlas Evidence Check
 
@@ -83,16 +84,17 @@ commitment to build a requested capability.
 
 - Request intake is open.
 - The founding synthetic evidence set has been admitted at RST HQ.
-- Governed artifacts and application code are live with billing disabled.
-- The public catalog and three exact Atlas routes are live with a 64 KB request-body limit. Anonymous execution and
-  quote requests are refused.
+- The six customer operations are live on RST infrastructure for approved customers. Anonymous requests are
+  refused and this repository grants no access.
+- A completed billable Accountability Check costs $0.10 USD from prepaid funding. The first funding is exactly
+  $2.00 and later funding is at least $2.00. There is no subscription or automatic recharge.
+- Billing standing can be inspected with no separate Atlas usage charge. Funding Checkout creation requires an
+  active API administrator's completion of the required identity checks and acceptance of the current funded-access terms.
 - The public production canary passed 21 of 21 checks, including no-grant refusal, evidence states, authority-field
   refusal, hidden-text rejection, idempotent retry, evidence isolation, zero credit movement, ledger verification,
   and teardown.
-- External access requires qualification, acceptance of the exact Founding Access evaluation terms, and an
-  organization-granted bounded credential and grant. No external participant credential has been issued yet.
-- RST is seeking 10 serious requests and will admit an initial cohort of up to 3 organizations sequentially.
-- Paid agent commerce remains inactive.
+- External access requires RST approval, current funded-access terms, and an organization-granted bounded
+  credential. There is no public self-service credential issuance.
 
 ## The first trust boundary
 
@@ -102,6 +104,6 @@ participant's business.
 Access is organization-granted, bounded, and revocable. An Atlas Evidence Check has `execution_authority: NONE`.
 Founding Access cannot grant an agent authority to modify an external system, move money, or act for an organization.
 
-This is controlled founding access to production-backed capability. It is not public self-service access.
+This is controlled access to production-backed capability. It is not public self-service access.
 
 **Bring your agent. Bring the workflow. Let the evidence establish what comes next.**

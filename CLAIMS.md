@@ -14,20 +14,22 @@ this file states the boundary publicly and holds us to it.
 | compliant with any regulation | A legal conclusion we have not qualified and cannot make. |
 | SOC 2 · ISO 27001 · HIPAA · FedRAMP | We hold none of these. |
 | any SLA or uptime figure | Never measured. Stating one would be inventing it. |
-| deterministic replay of model cognition | Replay is forensic reconstruction. It does not re-execute a model. |
+| deterministic replay or reconstruction of model cognition | The legacy replay route returns a stored record and later admitted changes. It does not re-execute a model, reconstruct a decision, or reproduce reasoning. |
 | Docker-native · Kubernetes-native | Production is a hardened Linux service under systemd. OCI packaging with Podman is under qualification. |
 | generally available | Controlled enterprise engagements only. |
 
 ## Will be claimed, because it is demonstrable on request
 
-- four operations live and failing closed without a credential
+- six customer operations live for approved customers and failing closed without a credential
 - scoped credentials, revocation effective on the very next request
 - accountability records outliving the credential and termination
-- receipts, retry-safe metering by idempotency key, free reads
-- forensic replay that names what changed since, and says so when nothing has
-- tenant isolation on reads: another organisation's receipt or replay returns `404` (idempotency keys are global today; see the README)
+- receipts, retry-safe metering by idempotency key, and reads with no separate Atlas usage charge
+- stored decision-time record inspection that names later admitted changes
+- prepaid approved-customer access at $0.10 USD per completed billable Accountability Check
+- billing-standing inspection and terms-gated funding Checkout creation
+- tenant isolation on reads: another organisation's receipt or replay returns `404`
 - a governed customer creation protocol that is payment-gated, atomic, idempotent and attributed
-- proven recovery: encrypted off-host retention and a scheduled restore rehearsal
+- a Checkout URL is not spendable value; funding is available only after reconciliation of the applicable signed provider event
 
 ## Why publish this
 
